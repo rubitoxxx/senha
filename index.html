@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cálculo: ano − mês − dia − hora</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: linear-gradient(145deg, #1a1a2e 0%, #16213e 45%, #0f3460 100%);
+      color: #e8e8e8;
+      padding: 1.5rem;
+    }
+
+    .card {
+      text-align: center;
+      max-width: 28rem;
+      width: 100%;
+      padding: clamp(1.5rem, 5vw, 2.5rem);
+      border-radius: 1.25rem;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(0.85rem, 3vw, 1rem);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .formula {
+      font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+      color: rgba(255, 255, 255, 0.45);
+      margin-bottom: 1.25rem;
+    }
+
+    .result-wrap {
+      margin: 1rem 0 1.75rem;
+    }
+
+    .result {
+      font-size: clamp(3rem, 12vw, 5rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: #fff;
+      letter-spacing: -0.02em;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .result.updating {
+      opacity: 0.35;
+      transform: scale(0.96);
+    }
+
+    .details {
+      display: grid;
+      gap: 0.65rem;
+      font-size: clamp(0.95rem, 3vw, 1.05rem);
+      text-align: left;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .row:last-child { border-bottom: none; }
+
+    .row span:first-child {
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .row span:last-child {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: #7eb8da;
+    }
+
+    .hint {
+      margin-top: 1.25rem;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Resultado</h1>
+    <p class="formula">ano − mês − dia − hora</p>
+    <div class="result-wrap">
+      <p id="resultado" class="result" aria-live="polite">—</p>
+    </div>
+    <dl class="details" id="detalhes">
+      <div class="row"><span>Ano</span><span id="v-ano">—</span></div>
+      <div class="row"><span>Mês</span><span id="v-mes">—</span></div>
+      <div class="row"><span>Dia</span><span id="v-dia">—</span></div>
+      <div class="row"><span>Hora</span><span id="v-hora">—</span></div>
+    </dl>
+    <p class="hint">Atualiza automaticamente a cada hora.</p>
+  </main>
+
+  <script>
+    (function () {
+      const DURACAO_MS = 450;
+      const elResultado = document.getElementById('resultado');
+      const elAno = document.getElementById('v-ano');
+      const elMes = document.getElementById('v-mes');
+      const elDia = document.getElementById('v-dia');
+      const elHora = document.getElementById('v-hora');
+
+      let primeiraVez = true;
+
+      function aplicarValores() {
+        const agora = new Date();
+        const ano = agora.getFullYear();
+        const mes = agora.getMonth() + 1;
+        const dia = agora.getDate();
+        const hora = agora.getHours();
+        const resultado = ano - mes - dia - hora;
+
+        elAno.textContent = ano;
+        elMes.textContent = mes;
+        elDia.textContent = dia;
+        elHora.textContent = hora;
+        elResultado.textContent = resultado;
+      }
+
+      function atualizar() {
+        if (primeiraVez) {
+          primeiraVez = false;
+          aplicarValores();
+          return;
+        }
+
+        elResultado.classList.add('updating');
+        window.setTimeout(function () {
+          aplicarValores();
+          elResultado.classList.remove('updating');
+        }, DURACAO_MS);
+      }
+
+      function msAteProximaHora() {
+        const agora = new Date();
+        const proxima = new Date(agora);
+        proxima.setHours(agora.getHours() + 1, 0, 0, 0);
+        return proxima - agora;
+      }
+
+      atualizar();
+      window.setTimeout(function () {
+        atualizar();
+        window.setInterval(atualizar, 60 * 60 * 1000);
+      }, msAteProximaHora());
+    })();
+  </script>
+</body>
+</html>
